@@ -6,7 +6,7 @@
   "icon": "icon.svg",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/contacts/releases/download/v0.3.0/ismou-contacts-0.3.0.tar.gz",
-    "sha256": "55c6000d0a3934a0e6d779834d4e3fb0899b45967efb6a4148948cd58dfd3663"
+    "url": "https://github.com/ismou-workspace/contacts/releases/download/v0.3.1/ismou-contacts-0.3.1.tar.gz",
+    "sha256": "6a76ae0c534a8384eebc5fe0f1d8859e8708a6dd71b08858137028f672ee4042"
   }
 }
