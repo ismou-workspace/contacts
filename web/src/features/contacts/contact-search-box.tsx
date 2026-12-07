@@ -2,13 +2,14 @@ import { SearchBox } from '@ismou-workspace/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { useMessages } from '../../translations';
-import { focusFirstContact } from '../contacts/contact-list';
-import { useContactLocation } from '../contacts/use-contact-location';
+import { focusFirstContact } from './contact-list';
+import { useContactLocation } from './use-contact-location';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
 /**
- * The topbar search. The text is local while typing and reaches the URL (`?q=`) once typing
+ * The list's own search, filtering the list shown (the search across the app is the sidebar's
+ * palette, whose "See all results" lands here). The text is local while typing and reaches the URL (`?q=`) once typing
  * settles, which is what the list fetches; Enter or ArrowDown jumps into the results.
  */
 export function ContactSearchBox() {
@@ -49,8 +50,8 @@ export function ContactSearchBox() {
         // Lets the list render the results before moving into them.
         requestAnimationFrame(() => focusFirstContact());
       }}
-      label={t.layout.search}
-      placeholder={t.layout.search}
+      label={t.contacts.list.search}
+      placeholder={t.contacts.list.search}
       className="max-w-md"
     />
   );

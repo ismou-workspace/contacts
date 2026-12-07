@@ -7,6 +7,7 @@ import { labelsOf, useLabel, useLabels } from '../labels/use-labels';
 import { contactsInScope, groupContacts } from './contact-groups';
 import { ContactList } from './contact-list';
 import { ContactListEmpty } from './contact-list-empty';
+import { ContactSearchBox } from './contact-search-box';
 import { useContactActions } from './use-contact-actions';
 import { useContactLocation } from './use-contact-location';
 import { providerOf, useContacts } from './use-contacts';
@@ -17,8 +18,8 @@ export interface ContactListPanelProps {
 }
 
 /**
- * The list column: the view's (or the label's) title and count, then the grouped contacts of
- * every provider, or an empty state.
+ * The list column: the view's (or the label's) title and count, its search, then the grouped
+ * contacts of every provider, or an empty state.
  */
 export function ContactListPanel({ compact }: ContactListPanelProps) {
   const t = useMessages();
@@ -124,7 +125,10 @@ export function ContactListPanel({ compact }: ContactListPanelProps) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="max-w-6xl shrink-0 px-(--frame-gutter) pt-8 pb-8">
-        <PageHeader title={title} description={count} />
+        <Stack>
+          <PageHeader title={title} description={count} />
+          <ContactSearchBox />
+        </Stack>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Stack gap="lg" className="max-w-6xl px-(--frame-gutter) pb-10">

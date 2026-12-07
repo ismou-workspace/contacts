@@ -5,10 +5,14 @@ export const fr: Translation<ContactsMessages> = {
   layout: {
     appName: 'Contacts',
     readOnly: 'Accès en lecture seule',
-    search: 'Rechercher des contacts',
     navigation: 'Contacts',
     views: 'Vues',
     backToContacts: 'Retour aux contacts',
+  },
+  search: {
+    placeholder: 'Rechercher dans Contacts',
+    contacts: 'Contacts',
+    recent: 'Contacts récents',
   },
   contacts: {
     views: {
@@ -44,6 +48,7 @@ export const fr: Translation<ContactsMessages> = {
       loading: 'Chargement des contacts',
       loadFailed: 'Impossible de charger les contacts',
       unavailable: (app: string) => `${app} est injoignable : ses contacts manquent.`,
+      search: 'Rechercher des contacts',
       backToAll: 'Retour à tous les contacts',
       clearSearch: 'Effacer la recherche',
       noDetails: 'Aucune coordonnée',

@@ -5,6 +5,16 @@ import { CONTACT_WEB_PARAMS, CONTACT_WEB_PATHS } from '../../app.paths';
 import type { ContactEntity, ContactRef } from './contact-entity';
 import { type ContactView, parseContactView } from './contact-groups';
 
+type ContactKey = Pick<ContactEntity, 'providerId' | 'ownerId' | 'id'>;
+
+/** The page of one contact, open beside the list. */
+const contactPath = (contact: ContactKey) =>
+  fillPath(CONTACT_WEB_PATHS.contact, {
+    providerId: contact.providerId,
+    ownerId: contact.ownerId,
+    contactId: contact.id,
+  });
+
 /**
  * The screen state carried by the URL: the search, the view or the label, and the open contact
  * (of any provider). Links built here keep the search, the view and the label, so opening or
@@ -28,14 +38,7 @@ export function useContactLocation() {
   const pathname = match ? match.pathname : CONTACT_WEB_PATHS.contacts;
 
   const contactTo = useCallback(
-    (contact: Pick<ContactEntity, 'providerId' | 'ownerId' | 'id'>): To => ({
-      pathname: fillPath(CONTACT_WEB_PATHS.contact, {
-        providerId: contact.providerId,
-        ownerId: contact.ownerId,
-        contactId: contact.id,
-      }),
-      search: query,
-    }),
+    (contact: ContactKey): To => ({ pathname: contactPath(contact), search: query }),
     [query],
   );
 
@@ -82,10 +85,29 @@ export function useContactLocation() {
   );
 
   const openContact = useCallback(
-    (contact: Pick<ContactEntity, 'providerId' | 'ownerId' | 'id'>) => navigate(contactTo(contact)),
+    (contact: ContactKey) => navigate(contactTo(contact)),
     [navigate, contactTo],
   );
   const closeContact = useCallback(() => navigate(listTo), [navigate, listTo]);
+
+  /**
+   * Opens a contact found outside the list (the search across the app) in the list of every
+   * contact, out of the search, view and label shown, so its row is there.
+   */
+  const showContact = useCallback(
+    (contact: ContactKey) => navigate({ pathname: contactPath(contact) }),
+    [navigate],
+  );
+
+  /** The list of every contact matching `value`: every result of a search across the app. */
+  const showSearch = useCallback(
+    (value: string) =>
+      navigate({
+        pathname: CONTACT_WEB_PATHS.contacts,
+        search: new URLSearchParams({ [CONTACT_WEB_PARAMS.search]: value }).toString(),
+      }),
+    [navigate],
+  );
 
   return {
     search,
@@ -99,5 +121,7 @@ export function useContactLocation() {
     setSearch,
     openContact,
     closeContact,
+    showContact,
+    showSearch,
   };
 }

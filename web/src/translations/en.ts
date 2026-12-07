@@ -6,10 +6,14 @@ export const en = {
   layout: {
     appName: 'Contacts',
     readOnly: 'Read-only access',
-    search: 'Search contacts',
     navigation: 'Contacts',
     views: 'Views',
     backToContacts: 'Back to contacts',
+  },
+  search: {
+    placeholder: 'Search in Contacts',
+    contacts: 'Contacts',
+    recent: 'Recent contacts',
   },
   contacts: {
     views: {
@@ -40,6 +44,7 @@ export const en = {
       loading: 'Loading contacts',
       loadFailed: 'Unable to load contacts',
       unavailable: (app: string) => `${app} could not be reached: its contacts are missing.`,
+      search: 'Search contacts',
       backToAll: 'Back to all contacts',
       clearSearch: 'Clear search',
       noDetails: 'No details yet',
