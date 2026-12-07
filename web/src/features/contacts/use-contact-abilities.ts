@@ -4,7 +4,7 @@ import {
   CONTACT_TYPE_ID,
   contactType,
 } from '@ismou-workspace/contacts-contracts';
-import { type ProviderSummary, typePermission } from '@ismou-workspace/contracts';
+import { isOwnProvider, type ProviderSummary, typePermission } from '@ismou-workspace/contracts';
 import { useCallback } from 'react';
 import type { ContactEntity } from './contact-entity';
 import { useAllContacts } from './use-contacts';
@@ -41,7 +41,7 @@ export function useCanChangePicture() {
 
 /**
  * The providers new contacts can go to, in the order the core gives them: those storing the
- * account's own contacts, reachable and creating. None while the app may not write contacts.
+ * account's own contacts and offering them now (`isOwnProvider`), reachable and creating. None while the app may not write contacts.
  */
 export function useCreatableProviders(): ProviderSummary[] {
   const canWrite = useHasPermission(typePermission(CONTACT_TYPE_ID, 'write'));
@@ -49,6 +49,6 @@ export function useCreatableProviders(): ProviderSummary[] {
   if (!canWrite || !providers) return [];
   return providers.filter(
     (provider) =>
-      provider.consented && provider.available && provider.operations.includes('create'),
+      isOwnProvider(provider) && provider.available && provider.operations.includes('create'),
   );
 }

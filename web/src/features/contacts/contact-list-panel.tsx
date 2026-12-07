@@ -11,7 +11,7 @@ import { ContactListEmpty } from './contact-list-empty';
 import { ContactSearchBox } from './contact-search-box';
 import { useContactActions } from './use-contact-actions';
 import { useContactLocation } from './use-contact-location';
-import { providerOf, useContacts } from './use-contacts';
+import { mixesProviders, providerOf, useContacts } from './use-contacts';
 
 export interface ContactListPanelProps {
   /** The detail panel is open beside the list. */
@@ -37,7 +37,7 @@ export function ContactListPanel({ compact }: ContactListPanelProps) {
 
   const providers = contacts.data?.providers;
   // Each row names its provider only when the list mixes several.
-  const severalProviders = (providers?.filter((provider) => provider.available).length ?? 0) > 1;
+  const severalProviders = mixesProviders(providers, contacts.data?.entities ?? []);
   const unavailable = providers?.filter((provider) => !provider.available) ?? [];
 
   const groups = useMemo(() => {

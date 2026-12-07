@@ -6,7 +6,7 @@ import { ContactAvatar } from '../contacts/contact-avatar';
 import { contactDisplayName } from '../contacts/contact-display-name';
 import type { ContactEntity } from '../contacts/contact-entity';
 import { useContactLocation } from '../contacts/use-contact-location';
-import { providerOf } from '../contacts/use-contacts';
+import { mixesProviders, providerOf } from '../contacts/use-contacts';
 import { useContactSearch } from './use-contact-search';
 
 /** What helps recognize the person, as the list and the page show it. */
@@ -29,8 +29,7 @@ export function ContactSearchPalette() {
   const { showContact, showSearch } = useContactLocation();
 
   // Each result names its provider only when several answer, as the list does.
-  const severalProviders =
-    (search.providers?.filter((provider) => provider.available).length ?? 0) > 1;
+  const severalProviders = mixesProviders(search.providers, search.contacts);
 
   const groups: SearchPaletteGroup[] = [
     {

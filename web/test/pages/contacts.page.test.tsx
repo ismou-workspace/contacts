@@ -97,6 +97,16 @@ describe('the contact list', () => {
     ).toBeDefined();
   });
 
+  it('names no provider for one offering the account nothing now (turned off, not linked)', async () => {
+    renderContactsApp({
+      providers: [CONTACT_PROVIDER, { ...GOOGLE_PROVIDER, active: false }],
+      contacts: [GRACE],
+    });
+
+    const grace = await contactLink('Grace Hopper');
+    expect(within(grace).queryByRole('img', { name: /^In / })).toBeNull();
+  });
+
   it('searches every provider once typing settles', async () => {
     const app = renderContactsApp({
       providers: [CONTACT_PROVIDER, GOOGLE_PROVIDER],
@@ -130,6 +140,8 @@ describe('creating a contact', () => {
         providerSummary('crm', 'CRM', { consented: false }),
         // Takes no new contacts.
         providerSummary('directory', 'Directory', { operations: ['list', 'read'] }),
+        // A bridge turned off, or not linked: it stores nothing of the account's now.
+        providerSummary('bridge', 'Bridge', { active: false }),
       ],
     });
 

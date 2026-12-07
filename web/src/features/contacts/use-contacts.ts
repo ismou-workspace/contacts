@@ -19,7 +19,7 @@ import {
   ContactSchema,
   contactInputOf,
 } from '@ismou-workspace/contacts-contracts';
-import type { EntityList, ProviderSummary } from '@ismou-workspace/contracts';
+import { type EntityList, isOwnProvider, type ProviderSummary } from '@ismou-workspace/contracts';
 import {
   keepPreviousData,
   type QueryClient,
@@ -49,6 +49,23 @@ export function useContacts(search: string) {
 /** Every contact of every provider: the sidebar's counts and the open contact come from it. */
 export function useAllContacts() {
   return useEntities(CONTACT_TYPE_ID, ContactSchema, listOptions(''));
+}
+
+/**
+ * Whether a list mixes several providers, so each row names its own: the reachable providers
+ * storing the account's contacts (a bridge turned off or not linked stores none) or holding
+ * some of the list's.
+ */
+export function mixesProviders(
+  providers: readonly ProviderSummary[] | undefined,
+  contacts: readonly Pick<ContactEntity, 'providerId'>[],
+): boolean {
+  const mixed = (providers ?? []).filter(
+    (provider) =>
+      provider.available &&
+      (isOwnProvider(provider) || contacts.some((contact) => contact.providerId === provider.id)),
+  );
+  return mixed.length > 1;
 }
 
 /** The provider of each contact, by id. */
@@ -95,7 +112,7 @@ function replaceCachedContact(queryClient: QueryClient, updated: ContactEntity) 
 }
 
 export interface ContactCreation {
-  /** One of the providers taking new contacts (`consented`, implementing `create`). */
+  /** One of the providers taking new contacts (`isOwnProvider`, implementing `create`). */
   providerId: string;
   input: ContactInput;
 }
