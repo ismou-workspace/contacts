@@ -396,7 +396,7 @@ export function ContactDetail({ contactRef }: ContactDetailProps) {
           </EntityMenu>
         )}
       </PanelBar>
-      <div className="min-h-0 flex-1 overflow-y-auto">{renderBody()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">{renderBody()}</div>
       {contactActions.dialogs}
     </section>
   );

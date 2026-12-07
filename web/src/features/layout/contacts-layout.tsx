@@ -1,4 +1,9 @@
-import { AppAccountMenu, useHasPermission, useLauncherApps } from '@ismou-workspace/app-react';
+import {
+  AppAccountMenu,
+  AssistantDock,
+  useHasPermission,
+  useLauncherApps,
+} from '@ismou-workspace/app-react';
 import { CONTACT_TYPE_ID } from '@ismou-workspace/contacts-contracts';
 import { typePermission } from '@ismou-workspace/contracts';
 import { AppFrame, ContactsAppIcon, SidebarNavNote } from '@ismou-workspace/ui';
@@ -34,6 +39,7 @@ export function ContactsLayout() {
       sidebarFooter={canWrite ? undefined : <ReadOnlyNotice />}
       search={<ContactSearchPalette />}
       account={<AppAccountMenu />}
+      assistant={<AssistantDock />}
       layout="panels"
     >
       <Outlet />

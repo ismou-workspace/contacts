@@ -3,6 +3,7 @@ import { Button, ErrorAlert, PageHeader, RowListSkeleton, Stack, Text } from '@i
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useMessages } from '../../translations';
+import { useContactsAssistant } from '../assistant/use-contacts-assistant';
 import { labelsOf, useLabel, useLabels } from '../labels/use-labels';
 import { contactsInScope, groupContacts } from './contact-groups';
 import { ContactList } from './contact-list';
@@ -121,6 +122,12 @@ export function ContactListPanel({ compact }: ContactListPanelProps) {
     : search
       ? t.contacts.list.results(shown, search)
       : t.contacts.list.people(shown);
+  useContactsAssistant({
+    title,
+    contacts: contacts.data && groups.flatMap((group) => group.contacts),
+    labels: labels.data?.labels,
+    label,
+  });
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -130,7 +137,8 @@ export function ContactListPanel({ compact }: ContactListPanelProps) {
           <ContactSearchBox />
         </Stack>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* Its contacts end past the assistant's composer, when one floats over the panels. */}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">
         <Stack gap="lg" className="max-w-6xl px-(--frame-gutter) pb-10">
           {unavailable.map((provider) => (
             <Text key={provider.id} muted>

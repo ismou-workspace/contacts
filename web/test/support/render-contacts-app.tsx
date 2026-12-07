@@ -1,4 +1,9 @@
-import { PlatformProvider, relayed } from '@ismou-workspace/app-react';
+import {
+  type AssistantRegistry,
+  PlatformProvider,
+  relayed,
+  useAssistantRegistry,
+} from '@ismou-workspace/app-react';
 import {
   CONTACT_TYPE_ID,
   type Contact,
@@ -59,7 +64,14 @@ const LAUNCHER: Launcher = {
       iconUrl: CONTACT_PROVIDER.iconUrl,
     },
   ],
+  assistant: null,
 };
+
+/** Keeps the page's assistant registry for the test to read. */
+function AssistantProbe({ holder }: { holder: { registry: AssistantRegistry | null } }) {
+  holder.registry = useAssistantRegistry();
+  return null;
+}
 
 function session(permissions: DelegablePermission[]): AppSessionState {
   return {
@@ -277,9 +289,11 @@ export function renderContactsApp({
   vi.stubGlobal('fetch', fetchMock);
 
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+  const holder: { registry: AssistantRegistry | null } = { registry: null };
   render(
     <QueryClientProvider client={createQueryClient()}>
       <PlatformProvider>
+        <AssistantProbe holder={holder} />
         <RouterProvider router={router} />
       </PlatformProvider>
     </QueryClientProvider>,
@@ -289,7 +303,13 @@ export function renderContactsApp({
   const requests = (method: string, prefix = '') =>
     sent.filter((request) => request.method === method && request.path.startsWith(prefix));
 
-  return { router, state, requests };
+  /** What the page tells the platform's assistant, and runs when it asks. */
+  const assistant = () => {
+    if (!holder.registry) throw new Error('No assistant registry.');
+    return holder.registry;
+  };
+
+  return { router, state, requests, assistant };
 }
 
 /** Where the relay reaches one contact. */
