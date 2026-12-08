@@ -5,10 +5,10 @@
   "version": "0.8.5",
   "icon": "icon.svg",
   "format": 3,
-  "platform": "0.8.0",
+  "platform": "0.8.1",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/contacts/releases/download/v0.8.4/ismou-contacts-0.8.4.tar.gz",
-    "sha256": "0f7907c541e1c5fd2dbd056f3fe1a20a2083ea625d85adc3ec9b81b0768673c6"
+    "url": "https://github.com/ismou-workspace/contacts/releases/download/v0.8.5/ismou-contacts-0.8.5.tar.gz",
+    "sha256": "70dc6954b9aa9c89d10c78c67b9a4055aa4ad59ccaed1aa3a74d728a7ee4176b"
   }
 }
