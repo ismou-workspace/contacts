@@ -1,7 +1,6 @@
 import { cn, Panel } from '@ismou-workspace/ui';
 import { Outlet } from 'react-router';
 import { ContactListPanel } from '../features/contacts/contact-list-panel';
-import { NewContactFab } from '../features/contacts/new-contact-fab';
 import { useContactLocation } from '../features/contacts/use-contact-location';
 
 /**
@@ -16,7 +15,6 @@ export function ContactsPage() {
     <>
       <Panel className={cn('flex-1', split && 'hidden md:block')}>
         <ContactListPanel compact={split} />
-        <NewContactFab />
       </Panel>
       {split && (
         <Panel appear className="flex-1">

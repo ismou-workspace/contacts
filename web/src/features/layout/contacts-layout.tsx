@@ -11,6 +11,8 @@ import { LockIcon } from '@phosphor-icons/react';
 import { Link, Outlet } from 'react-router';
 import { CONTACT_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
+import { NewContactAction } from '../contacts/new-contact-action';
+import { useCreatableProviders } from '../contacts/use-contact-abilities';
 import { ContactSearchPalette } from '../search/contact-search-palette';
 import { ContactsNavigation } from './contacts-navigation';
 
@@ -28,6 +30,7 @@ export function ContactsLayout() {
   const t = useMessages();
   const canWrite = useHasPermission(typePermission(CONTACT_TYPE_ID, 'write'));
   const apps = useLauncherApps();
+  const creatable = useCreatableProviders().length > 0;
 
   return (
     <AppFrame
@@ -36,6 +39,7 @@ export function ContactsLayout() {
       apps={apps}
       brandLink={<Link to={CONTACT_WEB_PATHS.contacts} />}
       navigation={<ContactsNavigation />}
+      action={creatable ? <NewContactAction /> : undefined}
       sidebarFooter={canWrite ? undefined : <ReadOnlyNotice />}
       search={<ContactSearchPalette />}
       account={<AppAccountMenu />}
