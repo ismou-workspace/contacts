@@ -252,6 +252,64 @@ describe('contacts, as a provider', () => {
   });
 });
 
+describe('live updates', () => {
+  it('reports each write, pictures included, to the core', async () => {
+    const test = createContactsTest();
+    /** What `write` reported, once it reached the core. */
+    async function reportedBy(write: () => Promise<Response>) {
+      const before = (await test.core.changes()).length;
+      expect((await write()).ok).toBe(true);
+      return (await test.core.changes()).slice(before);
+    }
+    let contactId = '';
+    const change = (kind: string) => [
+      {
+        kind: 'entity',
+        type: CONTACT_TYPE_ID,
+        ownerId: ADA,
+        id: contactId,
+        change: kind,
+        ancestors: [],
+      },
+    ];
+
+    const created = await reportedBy(async () => {
+      const response = await test.provider('POST', PROVIDED_CONTACTS, {
+        ownerId: ADA,
+        body: GRACE_HOPPER,
+      });
+      contactId = (await json<ProviderEntity>(response.clone())).id;
+      return response;
+    });
+    expect(created).toEqual(change('created'));
+
+    const form = new FormData();
+    form.set('file', await createTestImage({ width: 32, height: 32 }));
+    const writes = [
+      () =>
+        test.provider('PATCH', providedContact(contactId), {
+          ownerId: ADA,
+          body: { ...GRACE_HOPPER, nickname: 'Amazing Grace' },
+        }),
+      () =>
+        test.provider('PUT', providedOperation(contactId, CONTACT_OPERATIONS.photo), {
+          ownerId: ADA,
+          body: form,
+        }),
+      () =>
+        test.provider('POST', providedOperation(contactId, CONTACT_OPERATIONS.avatar), {
+          ownerId: ADA,
+          body: { seed: randomUUID() },
+        }),
+    ];
+    for (const write of writes) expect(await reportedBy(write)).toEqual(change('updated'));
+
+    expect(await reportedBy(() => test.provider('DELETE', providedContact(contactId)))).toEqual(
+      change('deleted'),
+    );
+  });
+});
+
 describe('contact pictures', () => {
   async function uploadPhoto(test: ContactsTest, contactId: string, file: Blob) {
     const form = new FormData();

@@ -1,3 +1,5 @@
+import type { LiveTopic } from '@ismou-workspace/contracts';
+
 /*
  * The contacts app's own API, for its web client: labels. Contacts themselves, of every
  * provider, go through the core (`contacts.contact`, `@ismou-workspace/contacts-contracts`).
@@ -16,3 +18,12 @@ export const CONTACTS_API_PATHS = {
 
 /** The contact web client's page of one contact, of any provider. */
 export const CONTACT_PAGE_PATH = '/contacts/:providerId/:ownerId/:contactId';
+
+/**
+ * The live-update topics of the contacts app's own data (see the SDK's live updates): each is
+ * the root of its query keys in the web client, reported by the server when that data changes.
+ */
+export const CONTACTS_TOPICS = {
+  /** The account's labels and what they hold. */
+  labels: 'labels',
+} as const satisfies Record<string, LiveTopic>;

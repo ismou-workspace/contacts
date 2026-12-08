@@ -133,9 +133,21 @@ export function createLabelRepository(database: ContactsDatabase) {
       database.delete(labels).where(eq(labels.accountId, accountId)).run();
     },
 
-    /** Every reference, in anyone's labels, to a contact the account owned. */
-    deleteMembersOwnedBy(ownerId: string): void {
-      database.delete(labelMembers).where(eq(labelMembers.ownerId, ownerId)).run();
+    /**
+     * Every reference, in anyone's labels, to a contact the account owned. Returns the accounts
+     * whose labels held some.
+     */
+    deleteMembersOwnedBy(ownerId: string): string[] {
+      return database.transaction((transaction) => {
+        const holders = transaction
+          .selectDistinct({ accountId: labels.accountId })
+          .from(labelMembers)
+          .innerJoin(labels, eq(labels.id, labelMembers.labelId))
+          .where(eq(labelMembers.ownerId, ownerId))
+          .all();
+        transaction.delete(labelMembers).where(eq(labelMembers.ownerId, ownerId)).run();
+        return holders.map(({ accountId }) => accountId);
+      });
     },
   };
 }

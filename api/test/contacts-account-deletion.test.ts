@@ -1,5 +1,9 @@
 import { CONTACT_OPERATIONS, type Contact } from '@ismou-workspace/contacts-contracts';
-import { CONTACTS_API_PATHS, type LabelList } from '@ismou-workspace/contacts-contracts/api';
+import {
+  CONTACTS_API_PATHS,
+  CONTACTS_TOPICS,
+  type LabelList,
+} from '@ismou-workspace/contacts-contracts/api';
 import {
   APP_PROTOCOL_PATHS,
   type ProviderEntity,
@@ -62,6 +66,7 @@ describe('account deletion', () => {
       });
     }
 
+    const reportedBefore = (await test.core.changes()).length;
     const notice = async () =>
       test.app.request(APP_PROTOCOL_PATHS.events, {
         method: 'POST',
@@ -84,6 +89,12 @@ describe('account deletion', () => {
     const graceLabels = (await json<LabelList>(test.send(grace, 'GET', CONTACTS_API_PATHS.labels)))
       .labels;
     expect(graceLabels.map((label) => label.members)).toEqual([[gracesMember]]);
+    // Grace's pages hear that her labels changed.
+    expect((await test.core.changes()).slice(reportedBefore)).toContainEqual({
+      kind: 'topic',
+      accountId: GRACE,
+      topic: CONTACTS_TOPICS.labels,
+    });
     const adaAgain = test.signIn(ADA);
     expect(
       (await json<LabelList>(test.send(adaAgain, 'GET', CONTACTS_API_PATHS.labels))).labels,

@@ -1,6 +1,6 @@
 /* The contacts app's own contracts: its labels. The contact itself is `@ismou-workspace/contacts-contracts`. */
 
-export { CONTACT_PAGE_PATH, CONTACTS_API_PATHS } from './contacts-api.ts';
+export { CONTACT_PAGE_PATH, CONTACTS_API_PATHS, CONTACTS_TOPICS } from './contacts-api.ts';
 export {
   LABEL_COLORS,
   type Label,

@@ -1,8 +1,9 @@
-import type {
-  Label,
-  LabelInput,
-  LabelList,
-  LabelMember,
+import {
+  CONTACTS_TOPICS,
+  type Label,
+  type LabelInput,
+  type LabelList,
+  type LabelMember,
 } from '@ismou-workspace/contacts-contracts/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -14,7 +15,8 @@ import {
 } from '../../api/labels.api';
 import { type ContactEntity, isContact } from '../contacts/contact-entity';
 
-export const LABELS_QUERY_KEY = ['labels'] as const;
+/** Every query of labels lies under it: the server reports the topic when they change. */
+export const LABELS_QUERY_KEY = [CONTACTS_TOPICS.labels] as const;
 
 /** The account's labels, alphabetically. */
 export function useLabels() {

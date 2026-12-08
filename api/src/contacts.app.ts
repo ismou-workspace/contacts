@@ -57,9 +57,8 @@ export function createContactsApp({
   storage,
   fetch,
 }: ContactsAppOptions) {
-  const labelService = createLabelService({ labels: createLabelRepository(database) });
-  // The platform takes the providers, while the contacts take the platform's storage and
-  // activity: the providers reach the service once requests come in.
+  // The platform takes the providers, while the contacts and labels take the platform's
+  // storage, activity and changes: the providers reach the service once requests come in.
   const platform = createPlatform({
     database,
     config: contactsPlatformConfig(config, fetch),
@@ -73,6 +72,10 @@ export function createContactsApp({
       await contactService.deleteOwnedBy(accountId);
       labelService.deleteForAccount(accountId);
     },
+  });
+  const labelService = createLabelService({
+    labels: createLabelRepository(database),
+    changes: platform.changes,
   });
   const contactStorage = storage ?? platform.storage;
   const contactService = createContactService({

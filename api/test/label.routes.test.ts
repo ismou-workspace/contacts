@@ -1,6 +1,7 @@
 import { CONTACT_TYPE_ID } from '@ismou-workspace/contacts-contracts';
 import {
   CONTACTS_API_PATHS,
+  CONTACTS_TOPICS,
   type Label,
   type LabelList,
 } from '@ismou-workspace/contacts-contracts/api';
@@ -122,6 +123,41 @@ describe('labels', () => {
 
     await test.send(ada, 'POST', CONTACTS_API_PATHS.memberMove, { from: OWN_CONTACT, to: null });
     expect((await labelsOf(test, ada))[0]?.members).toEqual([]);
+  });
+
+  it('tells the account’s pages each change of its labels', async () => {
+    const test = createContactsTest();
+    const ada = test.signIn(ADA);
+    const reported = async () => (await test.core.changes()).length;
+    const labelsChanged = { kind: 'topic', accountId: ADA, topic: CONTACTS_TOPICS.labels };
+
+    const work = await createLabel(test, ada, 'Work');
+    const writes = [
+      () => test.send(ada, 'PATCH', labelPath(work.id), { name: 'Clients', color: 'red' }),
+      () =>
+        test.send(ada, 'PUT', CONTACTS_API_PATHS.memberLabels, {
+          member: GOOGLE_CONTACT,
+          labelIds: [work.id],
+        }),
+      () =>
+        test.send(ada, 'POST', CONTACTS_API_PATHS.memberMove, {
+          from: GOOGLE_CONTACT,
+          to: OWN_CONTACT,
+        }),
+      () => test.send(ada, 'DELETE', labelPath(work.id)),
+    ];
+    expect(await test.core.changes()).toEqual([labelsChanged]);
+    for (const write of writes) {
+      const before = await reported();
+      expect((await write()).ok).toBe(true);
+      expect((await test.core.changes()).slice(before)).toEqual([labelsChanged]);
+    }
+
+    // Reading or failing changes nothing.
+    const before = await reported();
+    await labelsOf(test, ada);
+    await test.send(ada, 'DELETE', labelPath(work.id));
+    expect(await reported()).toBe(before);
   });
 
   it('needs a session reading contacts', async () => {
