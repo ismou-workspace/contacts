@@ -102,9 +102,27 @@ export const ContactWebsiteSchema = z.object({
   label: LabelSchema,
 });
 
-/** `YYYY-MM-DD`; as for the birthday, the year may be a guess. */
+/**
+ * A date whose year may be unknown: `YYYY-MM-DD`, or `--MM-DD` (ISO 8601's notation for a date
+ * without a year, vCard's too). With a year, it may be a guess.
+ */
+export const PartialDateSchema = z.union([
+  z.iso.date(),
+  z
+    .string()
+    .regex(/^--\d{2}-\d{2}$/)
+    .refine((value) => {
+      const month = Number(value.slice(2, 4));
+      const day = Number(value.slice(5, 7));
+      // Year 2000 is a leap year: February 29th is a date without a year.
+      const date = new Date(Date.UTC(2000, month - 1, day));
+      return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    }, 'Expected a date'),
+]);
+
+/** `YYYY-MM-DD`, or `--MM-DD` when the year is unknown. */
 export const ContactDateSchema = z.object({
-  date: z.iso.date(),
+  date: PartialDateSchema,
   type: z.enum(CONTACT_DATE_TYPES),
   label: LabelSchema,
 });
@@ -153,8 +171,8 @@ const ContactDataSchema = z.object({
   company: z.string().nullable(),
   department: nullableText,
   jobTitle: nullableText,
-  /** `YYYY-MM-DD`; the year may be a guess, the month and day are what count. */
-  birthday: z.iso.date().nullable(),
+  /** `YYYY-MM-DD`, or `--MM-DD` when the year is unknown; the month and day are what count. */
+  birthday: PartialDateSchema.nullable(),
   dates: listOf(ContactDateSchema),
   websites: listOf(ContactWebsiteSchema),
   relations: listOf(ContactRelationSchema),
@@ -216,7 +234,7 @@ const optionalEmail = z
   .transform((value) => (value ? value : null));
 
 const calendarDate = z
-  .union([z.literal(''), z.iso.date()])
+  .union([z.literal(''), PartialDateSchema])
   .nullish()
   .transform((value) => (value ? value : null));
 
@@ -261,7 +279,7 @@ export const ContactWebsiteInputSchema = z
   .object({ url: z.string().trim().min(1).max(500), type: z.enum(CONTACT_WEBSITE_TYPES), label })
   .transform(customLabel);
 export const ContactDateInputSchema = z
-  .object({ date: z.iso.date(), type: z.enum(CONTACT_DATE_TYPES), label })
+  .object({ date: PartialDateSchema, type: z.enum(CONTACT_DATE_TYPES), label })
   .transform(customLabel);
 export const ContactRelationInputSchema = z
   .object({ name: z.string().trim().min(1).max(200), type: z.enum(CONTACT_RELATION_TYPES), label })
@@ -290,7 +308,7 @@ export const ContactInputSchema = z.object({
   company: optionalText(120),
   department: keptText(120),
   jobTitle: keptText(120),
-  /** A calendar date (`YYYY-MM-DD`); empty form values become `null`. */
+  /** A date (`YYYY-MM-DD`, or `--MM-DD` without a year); empty form values become `null`. */
   birthday: calendarDate,
   dates: keptList(ContactDateInputSchema),
   websites: keptList(ContactWebsiteInputSchema),

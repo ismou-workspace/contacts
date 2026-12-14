@@ -47,4 +47,5 @@ export {
   contactInputOf,
   contactType,
   type ParsedContactInput,
+  PartialDateSchema,
 } from './contact.type.ts';

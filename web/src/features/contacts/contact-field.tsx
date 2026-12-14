@@ -1,4 +1,4 @@
-import { InlineField } from '@ismou-workspace/ui';
+import { InlineDateField, InlineField } from '@ismou-workspace/ui';
 import type * as React from 'react';
 import { useState } from 'react';
 import type { ContactEntity } from './contact-entity';
@@ -49,6 +49,21 @@ export function ContactField({
     }
   }
 
+  if (type === 'date') {
+    return (
+      <InlineDateField
+        className={className}
+        icon={icon}
+        label={label}
+        value={contactText(getContact().data, name)}
+        placeholder={placeholder}
+        readOnly={!canWrite}
+        error={error}
+        onCommit={commit}
+        onCancel={() => setError(undefined)}
+      />
+    );
+  }
   return (
     <InlineField
       className={className}

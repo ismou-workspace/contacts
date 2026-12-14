@@ -141,4 +141,21 @@ describe('contactFieldsOf', () => {
     );
     expect(recreated).toEqual(stored);
   });
+
+  it('accepts a birthday or a date without a year, and refuses an impossible one', () => {
+    const parse = (birthday: string) =>
+      ContactInputSchema.safeParse({ firstName: 'Ada', birthday });
+    expect(parse('--05-12').success).toBe(true);
+    expect(parse('--02-29').success).toBe(true);
+    expect(parse('1990-05-12').success).toBe(true);
+    expect(parse('--02-30').success).toBe(false);
+    expect(parse('--13-01').success).toBe(false);
+    expect(parse('05-12').success).toBe(false);
+    expect(
+      ContactInputSchema.safeParse({
+        firstName: 'Ada',
+        dates: [{ date: '--06-01', type: 'anniversary', label: null }],
+      }).success,
+    ).toBe(true);
+  });
 });

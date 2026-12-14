@@ -7,7 +7,13 @@ import {
   CONTACT_WEBSITE_TYPES,
   type ContactInput,
 } from '@ismou-workspace/contacts-contracts';
-import { Button, InlineField, Stack } from '@ismou-workspace/ui';
+import {
+  Button,
+  InlineDateField,
+  type InlineDateFieldProps,
+  InlineField,
+  Stack,
+} from '@ismou-workspace/ui';
 import { PlusIcon, XIcon } from '@phosphor-icons/react';
 import type * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -101,14 +107,13 @@ export function ContactValueList({ getContact, name, icon, canWrite }: ContactVa
     <Stack gap="sm">
       {values.map((value, index) => (
         <div key={index} className="flex min-w-0 items-start gap-1">
-          <InlineField
+          <Field
             className="flex-1"
             icon={index === 0 ? icon : null}
             label={typeName(value)}
             value={value.text}
             placeholder={t.fields[name].placeholder}
             type={list.input}
-            autoComplete="off"
             readOnly={!canWrite}
             error={errors[index]}
             // Emptied, the value goes.
@@ -181,6 +186,17 @@ interface NewValueProps {
   onDone: () => void;
 }
 
+/** An in-place field of the kind the list holds: a date has its own, whose year may be left out. */
+function Field({
+  type,
+  ...props
+}: {
+  type: 'email' | 'tel' | 'url' | 'text' | 'date';
+} & InlineDateFieldProps) {
+  if (type === 'date') return <InlineDateField {...props} />;
+  return <InlineField type={type} autoComplete="off" {...props} />;
+}
+
 /** A value being added: a field open from the start, gone once saved or abandoned. */
 function NewValue({ icon, label, placeholder, type, error, onCommit, onDone }: NewValueProps) {
   const row = useRef<HTMLDivElement>(null);
@@ -192,13 +208,12 @@ function NewValue({ icon, label, placeholder, type, error, onCommit, onDone }: N
 
   return (
     <div ref={row}>
-      <InlineField
+      <Field
         icon={icon}
         label={label}
         value=""
         placeholder={placeholder}
         type={type}
-        autoComplete="off"
         error={error}
         onCommit={(text) => (text ? onCommit(text) : undefined)}
         onEditingChange={(editing) => {
