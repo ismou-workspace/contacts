@@ -8,7 +8,7 @@ import { CONTACT_TYPE_ID } from '@ismou-workspace/contacts-contracts';
 import { typePermission } from '@ismou-workspace/contracts';
 import { AppFrame, ContactsAppIcon, SidebarNavNote } from '@ismou-workspace/ui';
 import { LockIcon } from '@phosphor-icons/react';
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { CONTACT_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
 import { NewContactAction } from '../contacts/new-contact-action';
@@ -31,22 +31,28 @@ export function ContactsLayout() {
   const canWrite = useHasPermission(typePermission(CONTACT_TYPE_ID, 'write'));
   const apps = useLauncherApps();
   const creatable = useCreatableProviders().length > 0;
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
 
   return (
-    <AppFrame
-      appIcon={<ContactsAppIcon />}
-      appName={t.layout.appName}
-      apps={apps}
-      brandLink={<Link to={CONTACT_WEB_PATHS.contacts} />}
-      navigation={<ContactsNavigation />}
-      action={creatable ? <NewContactAction /> : undefined}
-      sidebarFooter={canWrite ? undefined : <ReadOnlyNotice />}
-      search={<ContactSearchPalette />}
-      account={<AppAccountMenu />}
-      assistant={<AssistantDock />}
-      layout="panels"
-    >
-      <Outlet />
-    </AppFrame>
+    <>
+      <AppFrame
+        appIcon={<ContactsAppIcon />}
+        appName={t.layout.appName}
+        apps={apps}
+        brandLink={<Link to={CONTACT_WEB_PATHS.contacts} />}
+        navigation={<ContactsNavigation />}
+        action={creatable ? <NewContactAction /> : undefined}
+        sidebarFooter={canWrite ? undefined : <ReadOnlyNotice />}
+        search={<ContactSearchPalette />}
+        account={<AppAccountMenu />}
+        pageKey={pathname}
+        pageDirection={navigation === 'POP' ? 'back' : 'forward'}
+        layout="panels"
+      >
+        <Outlet />
+      </AppFrame>
+      <AssistantDock />
+    </>
   );
 }
