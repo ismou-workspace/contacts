@@ -8,7 +8,7 @@
   "platform": "0.9.0",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/contacts/releases/download/v0.10.0/ismou-contacts-0.10.0.tar.gz",
-    "sha256": "d42ebbe62dce8a076032124567e466167e2de52a979147fd7d0de40c93bddfc8"
+    "url": "https://github.com/ismou-workspace/contacts/releases/download/v0.10.1/ismou-contacts-0.10.1.tar.gz",
+    "sha256": "a33fc3bd7b5d06b86888d26243ebb35b4fbba1747ce703b875ba95cfc37c9726"
   }
 }
