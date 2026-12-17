@@ -355,6 +355,18 @@ describe('contact pictures', () => {
     expect(test.storage.deleted).toHaveLength(2);
   });
 
+  it('drops the photo of a deleted contact', async () => {
+    const test = createContactsTest();
+    const contact = await create(test, GRACE_HOPPER);
+    await uploadPhoto(test, contact.id, await createTestImage({ width: 64, height: 64 }));
+    const photo = await avatarOf(test, contact.id);
+    if (photo.kind !== 'file') throw new Error('Expected a photo.');
+
+    const deleted = await test.provider('DELETE', providedContact(contact.id));
+    expect(deleted.status).toBe(204);
+    expect(test.storage.deleted).toEqual([photo.fileId]);
+  });
+
   it('refuses what is not a picture, and other owners’ contacts', async () => {
     const test = createContactsTest();
     const contact = await create(test, GRACE_HOPPER);

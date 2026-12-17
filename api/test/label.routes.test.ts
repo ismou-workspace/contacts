@@ -105,6 +105,45 @@ describe('labels', () => {
     ]);
   });
 
+  it('sets no label at all when one of them is not the account’s', async () => {
+    const test = createContactsTest();
+    const ada = test.signIn(ADA);
+    const work = await createLabel(test, ada, 'Work');
+    const friends = await createLabel(test, ada, 'Friends');
+    await test.send(ada, 'PUT', CONTACTS_API_PATHS.memberLabels, {
+      member: GOOGLE_CONTACT,
+      labelIds: [work.id],
+    });
+
+    const refused = await test.send(ada, 'PUT', CONTACTS_API_PATHS.memberLabels, {
+      member: GOOGLE_CONTACT,
+      labelIds: [friends.id, '8c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f'],
+    });
+
+    expect(refused.status).toBe(404);
+    expect((await labelsOf(test, ada)).map((label) => [label.name, label.members.length])).toEqual([
+      ['Friends', 0],
+      ['Work', 1],
+    ]);
+  });
+
+  it('keeps a contact’s other labels when one is deleted', async () => {
+    const test = createContactsTest();
+    const ada = test.signIn(ADA);
+    const work = await createLabel(test, ada, 'Work');
+    const friends = await createLabel(test, ada, 'Friends');
+    await test.send(ada, 'PUT', CONTACTS_API_PATHS.memberLabels, {
+      member: GOOGLE_CONTACT,
+      labelIds: [work.id, friends.id],
+    });
+
+    await test.send(ada, 'DELETE', labelPath(work.id));
+
+    expect((await labelsOf(test, ada)).map((label) => [label.name, label.members])).toEqual([
+      ['Friends', [GOOGLE_CONTACT]],
+    ]);
+  });
+
   it('follows a contact moved to another provider, and drops a deleted one', async () => {
     const test = createContactsTest();
     const ada = test.signIn(ADA);
