@@ -1,0 +1,31 @@
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { contact, renderContactsApp } from '../support/contacts-app';
+
+/** `--MM-DD`, some days from now. */
+const inDays = (days: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return `--${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
+
+describe('upcoming events', () => {
+  it('holds the favourites’ birthdays of the next three weeks, and no other’s', async () => {
+    const { requests } = renderContactsApp({
+      path: '/favourites',
+      contacts: [
+        contact({
+          favorite: true,
+          birthday: inDays(3),
+          emails: [{ address: 'grace@example.com', type: 'home', label: null }],
+        }),
+        contact({ firstName: 'Ada', lastName: '', birthday: inDays(3) }),
+        contact({ firstName: 'Bea', lastName: '', favorite: true, birthday: inDays(60) }),
+      ],
+    });
+    expect(await screen.findByText('Grace Hopper’s birthday')).toBeDefined();
+    expect(screen.queryByText('Ada’s birthday')).toBeNull();
+    expect(screen.queryByText('Bea’s birthday')).toBeNull();
+    expect(requests('GET', 'calendar.event')[0]?.search.get('with')).toBe('grace@example.com');
+  });
+});
