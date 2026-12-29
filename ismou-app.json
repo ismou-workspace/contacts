@@ -2,7 +2,7 @@
   "id": "contacts",
   "name": "Contacts",
   "description": "Address books shared with the people you choose.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icon": "icon.svg",
   "format": 1,
   "platform": "1.0.1",
