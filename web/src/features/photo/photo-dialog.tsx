@@ -1,6 +1,6 @@
 import { useUndoable } from '@ismou-workspace/app-react';
 import { Button, Dialog, PhotoPicker } from '@ismou-workspace/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMessages } from '../../translations';
 import { contactDisplayName } from '../contacts/contact-display-name';
 import type { ContactEntity } from '../contacts/contact-entity';
@@ -14,7 +14,13 @@ async function bytesOf({ data }: ContactEntity): Promise<Blob | undefined> {
   return response?.ok ? response.blob() : undefined;
 }
 
-/** A contact's photo: another one, a face, or none. */
+/** What is chosen and not yet saved: a picture, a new face, or none. */
+type Draft =
+  | { kind: 'file'; file: File; url: string }
+  | { kind: 'face'; seed: string }
+  | { kind: 'remove'; seed: string };
+
+/** A contact's photo: another one, a face, or none. Nothing changes until Save. */
 export function PhotoDialog({
   contact: opened,
   onClose,
@@ -32,10 +38,20 @@ export function PhotoDialog({
   const fail = useFailure();
   const { done } = useUndoable();
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<Draft>();
   const { avatar } = contact.data;
 
-  async function change(work: () => Promise<void>, message: string) {
-    if (busy) return;
+  // The picture chosen is previewed from a local address, freed once it is replaced or left.
+  useEffect(
+    () => () => {
+      if (draft?.kind === 'file') URL.revokeObjectURL(draft.url);
+    },
+    [draft],
+  );
+
+  /** Makes the change; true when it was made. */
+  async function change(work: () => Promise<void>, message: string): Promise<boolean> {
+    if (busy) return false;
     setBusy(true);
     try {
       const previous = await bytesOf(contact);
@@ -48,11 +64,35 @@ export function PhotoDialog({
           else if (before.kind === 'generated') await operations.setFace(contact, before.seed);
         },
       });
+      return true;
     } catch (error) {
       fail(error, t.photo.failed);
+      return false;
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
+
+  async function save() {
+    if (!draft) return;
+    const saved =
+      draft.kind === 'file'
+        ? await change(() => operations.setPhoto(contact, draft.file), t.toasts.photoUpdated)
+        : draft.kind === 'face'
+          ? await change(() => operations.setFace(contact, draft.seed), t.toasts.photoUpdated)
+          : await change(() => operations.setFace(contact, draft.seed), t.toasts.photoRemoved);
+    if (saved) onClose();
+  }
+
+  // What the picker shows: the draft while there is one, else what the contact has.
+  const shown =
+    draft?.kind === 'file'
+      ? { photo: draft.url }
+      : draft
+        ? { seed: draft.seed }
+        : avatar.kind === 'file'
+          ? { photo: avatar.url }
+          : { seed: avatar.seed };
 
   return (
     <Dialog
@@ -60,20 +100,21 @@ export function PhotoDialog({
       wide
       onClose={onClose}
       title={t.photo.title}
-      actions={<Button onClick={onClose}>{t.common.close}</Button>}
+      actions={
+        <>
+          <Button onClick={onClose}>{t.common.cancel}</Button>
+          <Button variant="ink" onClick={() => void save()} disabled={!draft} busy={busy}>
+            {t.common.save}
+          </Button>
+        </>
+      }
     >
       <PhotoPicker
         name={contactDisplayName(contact.data)}
-        {...(avatar.kind === 'file' ? { photo: avatar.url } : { seed: avatar.seed })}
-        onUpload={(file) =>
-          void change(() => operations.setPhoto(contact, file), t.toasts.photoUpdated)
-        }
-        onFace={() =>
-          void change(() => operations.setFace(contact, newSeed()), t.toasts.photoUpdated)
-        }
-        onRemove={() =>
-          void change(() => operations.setFace(contact, newSeed()), t.toasts.photoRemoved)
-        }
+        {...shown}
+        onUpload={(file) => setDraft({ kind: 'file', file, url: URL.createObjectURL(file) })}
+        onFace={() => setDraft({ kind: 'face', seed: newSeed() })}
+        onRemove={() => setDraft({ kind: 'remove', seed: newSeed() })}
       />
     </Dialog>
   );

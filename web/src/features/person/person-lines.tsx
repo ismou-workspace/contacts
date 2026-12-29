@@ -6,7 +6,7 @@ import {
   type ContactPatch,
   contactInputOf,
 } from '@ismou-workspace/contacts-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { EditLine, type MenuItem, type PersonLine } from '@ismou-workspace/ui';
 import {
   BuildingsIcon,
@@ -61,7 +61,7 @@ function webUrl(value: string): string | undefined {
  */
 export function usePersonLines(contact: ContactEntity, editable: boolean) {
   const t = useMessages();
-  const locale = useLocale();
+  const dates = useFormatLocale();
   const navigate = useNavigate();
   const { contacts } = useContacts();
   const { done } = useUndoable();
@@ -204,7 +204,7 @@ export function usePersonLines(contact: ContactEntity, editable: boolean) {
     lines.push({
       id: 'birthday',
       label: t.person.birthday,
-      value: dateWords(data.birthday, locale),
+      value: dateWords(data.birthday, dates),
       ...edit({ list: 'dates', index: -2 }),
       ...(editable && { onSelect: () => setEditing({ list: 'dates', index: -2 }) }),
     });
@@ -213,7 +213,7 @@ export function usePersonLines(contact: ContactEntity, editable: boolean) {
     lines.push({
       id: `dates:${index}`,
       label: kindWords(t.kinds.dates, date),
-      value: dateWords(date.date, locale),
+      value: dateWords(date.date, dates),
       ...edit({ list: 'dates', index }),
       ...(editable && { onSelect: () => setEditing({ list: 'dates', index }) }),
     });

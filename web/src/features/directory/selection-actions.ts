@@ -72,16 +72,6 @@ export function useSelectionActions(chosen: readonly ContactEntity[], clear: () 
       onAct: () => {},
       items: labelItems(chosen),
     },
-    ...(addresses.length > 0
-      ? [
-          {
-            id: 'email',
-            label: t.actions.email,
-            icon: EnvelopeSimpleIcon,
-            onAct: () => window.location.assign(mailUrl(...addresses)),
-          },
-        ]
-      : []),
     ...(abilities.some(({ remove }) => remove !== null && remove !== 'leave')
       ? [
           {
@@ -115,6 +105,17 @@ export function useSelectionActions(chosen: readonly ContactEntity[], clear: () 
       icon: DownloadSimpleIcon,
       onAct: () => exportContacts(chosen),
     },
+    // Behind the bar's dots with Ask Artemis: the bar keeps four.
+    ...(addresses.length > 0
+      ? [
+          {
+            id: 'email',
+            label: t.actions.email,
+            icon: EnvelopeSimpleIcon,
+            onAct: () => window.location.assign(mailUrl(...addresses)),
+          },
+        ]
+      : []),
   ];
 
   const ask = () =>

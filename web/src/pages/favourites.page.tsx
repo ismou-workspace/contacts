@@ -1,5 +1,5 @@
 import { entityKey, usePageContext } from '@ismou-workspace/app-react';
-import { Display, Empty, Faces, Skeleton, type WallItem } from '@ismou-workspace/ui';
+import { Display, Empty, Faces, TileSkeleton, type WallItem } from '@ismou-workspace/ui';
 import { faceSvg } from '@ismou-workspace/ui/face';
 import { useNavigate } from 'react-router';
 import { personPath } from '../app.paths';
@@ -52,10 +52,8 @@ export function FavouritesPage() {
       {data.failed ? (
         <LoadFailed onRetry={data.refetch} />
       ) : data.isPending ? (
-        <div role="status" aria-busy="true" className="flex flex-wrap gap-2">
-          {['a', 'b', 'c'].map((tile) => (
-            <Skeleton key={tile} className="h-[330px] flex-1 rounded-inner phone:h-[210px]" />
-          ))}
+        <div role="status" aria-busy="true">
+          <TileSkeleton />
         </div>
       ) : data.contacts.length === 0 ? (
         <NoContacts />

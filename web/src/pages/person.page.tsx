@@ -10,6 +10,7 @@ import { CORE_PROTOCOL_PATHS } from '@ismou-workspace/contracts';
 import {
   AppPage,
   Button,
+  Display,
   Dot,
   IconButton,
   Menu,
@@ -30,7 +31,8 @@ import type { ContactEntity, ContactRef } from '../features/contacts/contact-ent
 import { labelsOf } from '../features/contacts/contact-groups';
 import { useContactAbilities } from '../features/contacts/use-contact-abilities';
 import { useContactOperations } from '../features/contacts/use-contact-operations';
-import { useContact } from '../features/contacts/use-contacts';
+import { useContact, useContacts } from '../features/contacts/use-contacts';
+import { useListView } from '../features/directory/use-list-view';
 import { useLabelItems } from '../features/labels/label-menu';
 import { useLabels } from '../features/labels/use-labels';
 import { Origin } from '../features/person/origin';
@@ -38,7 +40,7 @@ import { usePersonLines } from '../features/person/person-lines';
 import { SharedWith } from '../features/person/shared-with';
 import { useContactsDialogs } from '../features/shell/contacts-dialogs';
 import { Gone, LoadFailed, PersonSkeleton } from '../features/shell/page-states';
-import { ContactsBar } from '../features/shell/places-page';
+import { ContactsBar, PlacesPage } from '../features/shell/places-page';
 import { useMessages } from '../translations';
 
 function useBack() {
@@ -49,22 +51,20 @@ function useBack() {
 }
 
 export function PersonRoute() {
-  const t = useMessages();
   const { providerId = '', ownerId = '', contactId = '' } = useParams();
   const ref: ContactRef = { providerId, ownerId, contactId };
   const data = useContact(ref);
-  const back = useBack();
+  const list = useContacts();
+  const view = useListView(list.contacts);
   const { contact } = data;
 
   if (contact) {
     // Remounted per contact: a line being edited never passes to another.
     return <Person key={JSON.stringify([providerId, ownerId, contactId])} contact={contact} />;
   }
+  // The places stay on top, as they do over any state of the place.
   return (
-    <AppPage
-      head={<PageHead title={t.places.all} onBack={back} account={<AppAccount />} />}
-      bar={<ContactsBar />}
-    >
+    <PlacesPage place="all" tools={<Display items={view.items} active={view.active} />}>
       {data.failed ? (
         <LoadFailed onRetry={data.refetch} />
       ) : data.isPending ? (
@@ -72,7 +72,7 @@ export function PersonRoute() {
       ) : (
         <Gone what="contact" />
       )}
-    </AppPage>
+    </PlacesPage>
   );
 }
 

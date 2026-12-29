@@ -1,18 +1,13 @@
 import { useAppSession, useDirectoryAccounts } from '@ismou-workspace/app-react';
 import type { ProviderSummary } from '@ismou-workspace/contracts';
 import { capitalize } from '@ismou-workspace/translations';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
 import { IconButton, OriginRows } from '@ismou-workspace/ui';
-import {
-  CloudIcon,
-  EyeIcon,
-  HouseSimpleIcon,
-  PencilSimpleIcon,
-  UsersIcon,
-} from '@phosphor-icons/react';
+import { EyeIcon, PencilSimpleIcon, UsersIcon } from '@phosphor-icons/react';
 import { useMessages } from '../../translations';
 import type { ContactEntity } from '../contacts/contact-entity';
 import type { ContactAbilities } from '../contacts/use-contact-abilities';
+import { providerMark } from '../directory/provider-mark';
 import { useContactsDialogs } from '../shell/contacts-dialogs';
 
 const UNITS = [
@@ -43,6 +38,7 @@ export function Origin({
 }) {
   const t = useMessages();
   const locale = useLocale();
+  const dates = useFormatLocale();
   const { account } = useAppSession();
   const dialogs = useContactsDialogs();
   const words = t.person.origin;
@@ -61,10 +57,10 @@ export function Origin({
     external ? provider.name : words.home,
     abilities.received && owner && words.sharedBy(owner.name),
     creator ? words.createdBy(creator.name) : app && words.createdBy(app),
-    contact.createdAt && words.added(ago(contact.createdAt, locale)),
+    contact.createdAt && words.added(ago(contact.createdAt, dates)),
     contact.updatedAt &&
       contact.updatedAt !== contact.createdAt &&
-      words.edited(ago(contact.updatedAt, locale)),
+      words.edited(ago(contact.updatedAt, dates)),
   ]
     .filter(Boolean)
     .join(', ');
@@ -78,7 +74,7 @@ export function Origin({
   return (
     <OriginRows
       where={where}
-      whereIcon={external ? CloudIcon : HouseSimpleIcon}
+      provider={external && provider ? providerMark(provider) : 'ismou'}
       {...(external &&
         contact.url && {
           place: provider.name,

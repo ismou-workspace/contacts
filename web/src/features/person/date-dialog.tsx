@@ -3,7 +3,7 @@ import {
   CONTACT_LIMITS,
   type ContactDate,
 } from '@ismou-workspace/contacts-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { Button, Dialog, Field, Select } from '@ismou-workspace/ui';
 import { type FormEvent, useId, useState } from 'react';
 import { useMessages } from '../../translations';
@@ -55,7 +55,7 @@ export function DateDialog({
   onClose: () => void;
 }) {
   const t = useMessages();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [type, setType] = useState<DateKind>(
     value?.type ?? (birthday ? 'anniversary' : 'birthday'),
   );

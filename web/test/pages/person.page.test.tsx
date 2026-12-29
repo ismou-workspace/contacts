@@ -5,6 +5,7 @@ import {
   type ContactsAppOptions,
   contact,
   personPath,
+  provider,
   renderContactsApp,
   shared,
 } from '../support/contacts-app';
@@ -29,6 +30,36 @@ const edit = async (line: string) =>
 const enter = (name: string) => fireEvent.keyDown(field(name), { key: 'Enter' });
 
 describe('a person', () => {
+  it('can be made a favourite though its provider offers no star', async () => {
+    const yanis = contact({ firstName: 'Yanis', lastName: '' }, { providerId: 'google' });
+    open(yanis, {
+      providers: [
+        provider('contacts', 'Contacts'),
+        provider('google', 'Google', { operations: ['list', 'read', 'update'] }),
+      ],
+    });
+    expect(await screen.findByRole('button', { name: 'Add to favourites' })).toBeDefined();
+  });
+
+  it('changes its photo only on Save, which waits for a change', async () => {
+    const { requests } = open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Change photo' }));
+    const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    expect(save().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Generate a pattern' }));
+    expect(save().disabled).toBe(false);
+    expect(requests('POST')).toEqual([]);
+    fireEvent.click(save());
+    await waitFor(() => expect(requests('POST')).toHaveLength(1));
+  });
+
+  it('says a gone contact in the places, not in a head of its own', async () => {
+    const ghost = contact({ firstName: 'Ghost', lastName: '' });
+    renderContactsApp({ path: personPath(ghost), contacts: [lou] });
+    expect(await screen.findByText('This contact no longer exists')).toBeDefined();
+    expect(screen.getByText('Favourites')).toBeDefined();
+  });
+
   it('saves the one list that changed, and takes it back', async () => {
     const { requests } = open();
     await edit('Phone (mobile)');

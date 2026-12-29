@@ -15,8 +15,8 @@ import {
 import type { EntityCard as Card, Entity } from '@ismou-workspace/contracts';
 import { DRIVE_ITEM_TYPE_ID, DriveItemSchema } from '@ismou-workspace/drive-contracts';
 import { EMAIL_TYPE_ID, EmailSchema } from '@ismou-workspace/mail-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
-import { GroupTitle, List, Row, Surface } from '@ismou-workspace/ui';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
+import { GroupTitle, List, PersonTiles, Row, Surface } from '@ismou-workspace/ui';
 import { kindOf } from '@ismou-workspace/ui/brand/kind-icons';
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { useQueries } from '@tanstack/react-query';
@@ -144,24 +144,24 @@ export function SharedWith({
   ownAddress: string;
 }) {
   const t = useMessages();
-  const locale = useLocale();
+  const dates = useFormatLocale();
   const asked = addresses.slice(0, MOST_ADDRESSES);
   const events = useEventsWith(asked.join(','));
   const emails = useEmailsWith(asked.join(','));
   const files = useFilesWith(asked);
   if (events.length + emails.length + files.length === 0) return null;
-  const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' });
+  const day = new Intl.DateTimeFormat(dates, { day: 'numeric', month: 'long' });
 
   return (
     <section className="pt-3">
       <GroupTitle>{t.person.between}</GroupTitle>
       <div className="grid gap-2">
         {events.length > 0 && (
-          <div className="grid grid-cols-2 gap-2">
+          <PersonTiles>
             {events.map(({ entity, card }) => (
               <EventTile key={entityKey(entity)} card={card} onOpen={open(entity)} />
             ))}
-          </div>
+          </PersonTiles>
         )}
         {emails.length + files.length > 0 && (
           <Surface padding="rows" elevation="rest">

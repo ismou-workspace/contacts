@@ -1,6 +1,6 @@
 import { AppAccount, usePageContext } from '@ismou-workspace/app-react';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { AppPage, Button, Empty, FilterTags, PageHead } from '@ismou-workspace/ui';
+import { AppPage, Button, Display, Empty, FilterTags, PageHead } from '@ismou-workspace/ui';
 import { useNavigate, useParams } from 'react-router';
 import { CONTACT_WEB_PATHS } from '../app.paths';
 import { useMailUrl } from '../features/contacts/contact-actions';
@@ -11,7 +11,7 @@ import { useListView } from '../features/directory/use-list-view';
 import { useLabelMenu } from '../features/labels/use-label-menu';
 import { useLabels } from '../features/labels/use-labels';
 import { Gone, ListSkeleton, LoadFailed, SilentSources } from '../features/shell/page-states';
-import { ContactsBar } from '../features/shell/places-page';
+import { ContactsBar, PlacesPage } from '../features/shell/places-page';
 import { useMessages } from '../translations';
 
 export function LabelPage() {
@@ -38,17 +38,15 @@ export function LabelPage() {
   const back = () => navigate(CONTACT_WEB_PATHS.labels);
 
   if (!label) {
+    // The places stay on top, as they do over any state of the place.
     return (
-      <AppPage
-        head={<PageHead title={t.places.labels} onBack={back} account={<AppAccount />} />}
-        bar={<ContactsBar />}
-      >
+      <PlacesPage place="labels" tools={<Display items={view.items} active={view.active} />}>
         {isPending ? <ListSkeleton /> : <Gone what="label" />}
-      </AppPage>
+      </PlacesPage>
     );
   }
   return (
-    <ContactList contacts={view.contacts} arrangement={view.arrangement}>
+    <ContactList contacts={view.contacts} arrangement={view.arrangement} flat>
       {({ list, instead }) => (
         <AppPage
           head={

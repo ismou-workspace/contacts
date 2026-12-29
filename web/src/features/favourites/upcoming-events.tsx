@@ -13,7 +13,7 @@ import {
   expandOccurrences,
   MAX_EVENT_WITH_ADDRESSES,
 } from '@ismou-workspace/calendar-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { GroupTitle } from '@ismou-workspace/ui';
 import { useQueries } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -46,7 +46,7 @@ interface Upcoming {
  */
 export function UpcomingEvents({ favourites }: { favourites: readonly ContactEntity[] }) {
   const t = useMessages();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const navigate = useNavigate();
   const allowed = useHasPermission(`${EVENT_TYPE_ID}:read`);
   const definition = useEntityTypes()?.get(EVENT_TYPE_ID);

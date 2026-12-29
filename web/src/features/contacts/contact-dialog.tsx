@@ -1,6 +1,6 @@
 import { isHomeSource, useAppSession, useUndoable } from '@ismou-workspace/app-react';
 import { contactInputOf } from '@ismou-workspace/contacts-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import {
   Button,
   Dialog,
@@ -61,7 +61,7 @@ export function ContactDialog({
   onClose: (added?: boolean) => void;
 }) {
   const t = useMessages();
-  const locale = useLocale();
+  const dates = useFormatLocale();
   const navigate = useNavigate();
   const { appId } = useAppSession();
   const { sources } = useContacts();
@@ -214,7 +214,7 @@ export function ContactDialog({
               {date.type === 'custom' && date.label ? date.label : t.kinds.dates[date.type]}
             </span>
             <Button wide onClick={() => setOpen({ kind: 'date', row })}>
-              {dateWords(date.date, locale)}
+              {dateWords(date.date, dates)}
             </Button>
           </div>
           {removeButton(row)}
@@ -228,6 +228,8 @@ export function ContactDialog({
           <TypedField<string>
             className="flex-1"
             label={spec.title(t)}
+            hideLabel
+            placeholder={spec.title(t)}
             type={spec.input}
             value={row.value}
             error={errorOf(row.id)}
@@ -235,8 +237,17 @@ export function ContactDialog({
             kind={row.type}
             onKindChange={(type) => setRow(row.id, { ...row, type })}
             onChange={(event) => setRow(row.id, { ...row, value: event.target.value })}
+            end={
+              <IconButton
+                icon={XIcon}
+                weight="bold"
+                label={t.common.remove}
+                // The field's own end: a hit area that sits in its padding.
+                className="hit -mr-4 size-9"
+                onClick={() => setRow(row.id, undefined)}
+              />
+            }
           />
-          <span className="pt-8">{removeButton(row)}</span>
         </div>
         {row.type === 'custom' && (
           <Field

@@ -1,17 +1,22 @@
-import { Button, Empty, PartialFailure, Skeleton } from '@ismou-workspace/ui';
+import {
+  Button,
+  Empty,
+  FailureBanner,
+  PartialFailure,
+  Skeleton,
+  TileSkeleton,
+} from '@ismou-workspace/ui';
 import { useNavigate } from 'react-router';
 import { CONTACT_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
 import type { ContactsData } from '../contacts/use-contacts';
 import { useContactsDialogs } from './contacts-dialogs';
 
-/** The shape of a list while it comes. */
+/** The shape of a list while it comes: the tiles of the wall. */
 export function ListSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="grid gap-2">
-      {['a', 'b', 'c', 'd', 'e', 'f'].map((row) => (
-        <Skeleton key={row} className="h-14 w-full rounded-inner" />
-      ))}
+    <div role="status" aria-busy="true">
+      <TileSkeleton />
     </div>
   );
 }
@@ -30,19 +35,13 @@ export function PersonSkeleton() {
   );
 }
 
+/** A load that failed, inline where it was: a banner with "Try again". */
 export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const t = useMessages();
   return (
-    <Empty
-      title={t.states.failedTitle}
-      action={
-        <Button variant="white" onClick={onRetry}>
-          {t.common.retry}
-        </Button>
-      }
-    >
+    <FailureBanner title={t.states.failedTitle} onRetry={onRetry}>
       {t.states.failedText}
-    </Empty>
+    </FailureBanner>
   );
 }
 

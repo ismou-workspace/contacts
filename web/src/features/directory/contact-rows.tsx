@@ -4,10 +4,10 @@ import {
   Directory,
   type DirectoryEntry,
   type DirectoryGroup,
+  ProviderSource,
   type RowSelection,
-  Source,
 } from '@ismou-workspace/ui';
-import { CloudIcon, StarIcon } from '@phosphor-icons/react';
+import { StarIcon } from '@phosphor-icons/react';
 import { useLocation, useNavigate } from 'react-router';
 import { personPath } from '../../app.paths';
 import { useMessages } from '../../translations';
@@ -18,6 +18,7 @@ import { byCompany, byRecency } from '../contacts/contact-groups';
 import { contactLine, levelWords, workWords } from '../contacts/contact-words';
 import { providerOf, useContacts } from '../contacts/use-contacts';
 import { usePreferences } from '../contacts/use-preferences';
+import { providerMark } from './provider-mark';
 
 /** How rows are arranged, and what their second line says. */
 export type Arrangement = 'name' | 'shared' | 'recent' | 'company';
@@ -26,10 +27,13 @@ export type Arrangement = 'name' | 'shared' | 'recent' | 'company';
 export function ContactRows({
   contacts,
   arrangement = 'name',
+  flat = false,
   selection,
 }: {
   contacts: readonly ContactEntity[];
   arrangement?: Arrangement;
+  /** One list in the order given, not by letter. */
+  flat?: boolean;
   selection: RowSelection;
 }) {
   const t = useMessages();
@@ -79,7 +83,9 @@ export function ContactRows({
           {data.favorite && (
             <StarIcon weight="fill" role="img" aria-label={t.list.favourite} className="size-4" />
           )}
-          {provider?.external && <Source icon={CloudIcon} label={provider.name} />}
+          {provider?.external && (
+            <ProviderSource provider={providerMark(provider)} label={provider.name} />
+          )}
         </>
       ),
       onOpen: () => navigate(personPath(contact), { state: { from } }),
@@ -108,6 +114,7 @@ export function ContactRows({
     <Directory
       entries={groups ? [] : contacts.map(entryOf)}
       {...(groups && { groups })}
+      flat={flat}
       photos={photosInLists}
     />
   );

@@ -18,10 +18,12 @@ const TOLD = 100;
 export function ContactList({
   contacts,
   arrangement,
+  flat,
   children,
 }: {
   contacts: readonly ContactEntity[];
   arrangement?: Arrangement;
+  flat?: boolean;
   children: (parts: { list: ReactNode; instead: ReactNode }) => ReactNode;
 }) {
   const { selection, chosen } = useListSelection(contacts);
@@ -32,7 +34,12 @@ export function ContactList({
   });
   return (
     <ContactDrag contacts={contacts} chosen={chosen} onDropped={selection.clear}>
-      <Parts contacts={contacts} chosen={chosen} clear={selection.clear}>
+      <Parts
+        contacts={contacts}
+        chosen={chosen}
+        clear={selection.clear}
+        selectAll={() => selection.select(contacts.map(entityKey))}
+      >
         {(instead) =>
           children({
             list: (
@@ -40,6 +47,7 @@ export function ContactList({
                 contacts={contacts}
                 selection={selection}
                 {...(arrangement && { arrangement })}
+                {...(flat && { flat })}
               />
             ),
             instead,
@@ -55,11 +63,13 @@ function Parts({
   contacts,
   chosen,
   clear,
+  selectAll,
   children,
 }: {
   contacts: readonly ContactEntity[];
   chosen: readonly ContactEntity[];
   clear: () => void;
+  selectAll: () => void;
   children: (instead: ReactNode) => ReactNode;
 }) {
   const drop = useDropBar(contacts, chosen);
@@ -67,7 +77,13 @@ function Parts({
   const instead =
     drop ??
     (chosen.length > 0 ? (
-      <SelectionBar count={chosen.length} actions={actions} onAskArtemis={ask} onDone={clear} />
+      <SelectionBar
+        count={chosen.length}
+        actions={actions}
+        onSelectAll={selectAll}
+        onAskArtemis={ask}
+        onDone={clear}
+      />
     ) : undefined);
   return children(instead);
 }

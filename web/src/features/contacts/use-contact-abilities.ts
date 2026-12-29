@@ -1,6 +1,11 @@
 import { useAppSession, useEntityAbility, useHasPermission } from '@ismou-workspace/app-react';
 import { CONTACT_OPERATIONS, CONTACT_TYPE_ID } from '@ismou-workspace/contacts-contracts';
-import { type ProviderSummary, SHARE_PERMISSION, typePermission } from '@ismou-workspace/contracts';
+import {
+  type ProviderSummary,
+  READ_PERMISSION,
+  SHARE_PERMISSION,
+  typePermission,
+} from '@ismou-workspace/contracts';
 import { useCallback } from 'react';
 import type { ContactEntity } from './contact-entity';
 import { useContactDefinition } from './use-contacts';
@@ -31,7 +36,10 @@ export function useContactAbilities() {
       return {
         received,
         edit: does('update'),
-        star: does(CONTACT_OPERATIONS.star),
+        // A favourite is the reader's own, kept by Ismou: a provider does not decide it.
+        star:
+          contact.access.permissions.includes(READ_PERMISSION) &&
+          session.permissions.includes(typePermission(CONTACT_TYPE_ID, READ_PERMISSION)),
         photo: does(CONTACT_OPERATIONS.photo) && does(CONTACT_OPERATIONS.avatar),
         remove: received
           ? 'leave'
