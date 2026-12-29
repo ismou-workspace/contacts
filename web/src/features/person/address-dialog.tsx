@@ -107,7 +107,7 @@ export function AddressDialog({
               {t.common.remove}
             </Button>
           ) : null}
-          <Button onClick={onClose}>{t.common.cancel}</Button>
+          {onRemove ? null : <Button onClick={onClose}>{t.common.cancel}</Button>}
           <Button variant="ink" type="submit" form={form}>
             {address ? t.common.save : t.common.add}
           </Button>

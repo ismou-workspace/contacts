@@ -4,7 +4,6 @@ import type { en } from './en';
 export const fr: Translation<typeof en> = {
   places: { favourites: 'Favoris', all: 'Tous', labels: 'Étiquettes' },
   frame: {
-    placeholder: 'Chercher un nom, un numéro, une entreprise',
     newContact: 'Nouveau contact',
     group: 'Contacts',
     notFound: 'Cette page n’existe pas',
@@ -156,7 +155,6 @@ export const fr: Translation<typeof en> = {
       `${name} a partagé ce contact avec vous. Vous pouvez le voir, pas le modifier.`,
     origin: {
       home: 'Sur votre serveur',
-      in: (source: string) => `Dans ${source}`,
       sharedBy: (name: string) => `partagé par ${name}`,
       createdBy: (who: string) => `ajouté par ${who}`,
       added: (when: string) => `ajouté ${when}`,

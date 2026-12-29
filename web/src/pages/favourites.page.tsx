@@ -1,6 +1,5 @@
 import { entityKey, usePageContext } from '@ismou-workspace/app-react';
-import { useLocale } from '@ismou-workspace/translations/react';
-import { Empty, Faces, Skeleton, type WallItem } from '@ismou-workspace/ui';
+import { Display, Empty, Faces, Skeleton, type WallItem } from '@ismou-workspace/ui';
 import { faceSvg } from '@ismou-workspace/ui/face';
 import { useNavigate } from 'react-router';
 import { personPath } from '../app.paths';
@@ -8,6 +7,7 @@ import { pageEntity } from '../features/bar/page-entity';
 import { useContactMenu } from '../features/contacts/contact-actions';
 import { contactDisplayName } from '../features/contacts/contact-display-name';
 import { useContacts } from '../features/contacts/use-contacts';
+import { useListView } from '../features/directory/use-list-view';
 import { UpcomingEvents } from '../features/favourites/upcoming-events';
 import { usePhotoRatios } from '../features/favourites/use-photo-ratios';
 import { LoadFailed, NoContacts, SilentSources } from '../features/shell/page-states';
@@ -16,14 +16,11 @@ import { useMessages } from '../translations';
 
 export function FavouritesPage() {
   const t = useMessages();
-  const locale = useLocale();
   const navigate = useNavigate();
   const data = useContacts();
   const menu = useContactMenu();
-  const collator = new Intl.Collator(locale, { sensitivity: 'base' });
-  const favourites = data.contacts
-    .filter((contact) => contact.data.favorite)
-    .sort((a, b) => collator.compare(a.data.fullName, b.data.fullName));
+  const favourites = data.contacts.filter((contact) => contact.data.favorite);
+  const view = useListView(favourites);
   const ratios = usePhotoRatios(
     favourites.flatMap(({ data }) => (data.avatar.kind === 'file' ? data.avatar.url : [])),
   );
@@ -50,7 +47,7 @@ export function FavouritesPage() {
   });
 
   return (
-    <PlacesPage place="favourites">
+    <PlacesPage place="favourites" tools={<Display items={view.items} active={view.active} />}>
       <SilentSources data={data} />
       {data.failed ? (
         <LoadFailed onRetry={data.refetch} />
@@ -67,7 +64,9 @@ export function FavouritesPage() {
       ) : (
         <>
           <Faces items={faces} label={t.places.favourites} />
-          <UpcomingEvents favourites={favourites} />
+          <div className="mt-2.5">
+            <UpcomingEvents favourites={favourites} />
+          </div>
         </>
       )}
     </PlacesPage>

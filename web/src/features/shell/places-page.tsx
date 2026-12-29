@@ -16,7 +16,6 @@ export function ContactsBar({ instead }: { instead?: ReactNode }) {
   const importing = useContext(ImportProgressContext);
   return (
     <AppBar
-      placeholder={t.frame.placeholder}
       add={{ label: t.frame.newContact, onAct: () => dialogs.newContact() }}
       {...(instead !== undefined && { instead })}
       above={importing}

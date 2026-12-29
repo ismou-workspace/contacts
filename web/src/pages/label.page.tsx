@@ -1,7 +1,6 @@
 import { AppAccount, usePageContext } from '@ismou-workspace/app-react';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { AppPage, Button, Display, Empty, FilterTags, PageHead } from '@ismou-workspace/ui';
-import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
+import { AppPage, Button, Empty, FilterTags, PageHead } from '@ismou-workspace/ui';
 import { useNavigate, useParams } from 'react-router';
 import { CONTACT_WEB_PATHS } from '../app.paths';
 import { useMailUrl } from '../features/contacts/contact-actions';
@@ -64,14 +63,12 @@ export function LabelPage() {
                       {
                         id: 'email-all',
                         label: t.labels.emailAll,
-                        icon: EnvelopeSimpleIcon,
                         onAct: () => window.location.assign(mailUrl(...addresses)),
                       },
                     ]
                   : []
               }
               menu={labelMenu(label, back)}
-              tools={<Display items={view.items} active={view.active} />}
               account={<AppAccount />}
             />
           }

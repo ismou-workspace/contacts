@@ -1,5 +1,5 @@
 import type { Label, LabelFields, LabelMember } from '@ismou-workspace/contacts-contracts/api';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { ContactsDatabase } from '../../database/contacts-database';
 import { labelMembers, labels } from './label.entity';
 
@@ -31,14 +31,14 @@ export function createLabelRepository(database: ContactsDatabase) {
   }
 
   return {
-    /** Alphabetically, whatever the case. */
+    /** In the order they were created. */
     listByAccount(accountId: string): Label[] {
       return withMembers(
         database
           .select()
           .from(labels)
           .where(eq(labels.accountId, accountId))
-          .orderBy(asc(sql`lower(${labels.name})`), asc(labels.createdAt))
+          .orderBy(asc(labels.createdAt))
           .all(),
       );
     },

@@ -2,8 +2,14 @@ import { useAppSession, useDirectoryAccounts } from '@ismou-workspace/app-react'
 import type { ProviderSummary } from '@ismou-workspace/contracts';
 import { capitalize } from '@ismou-workspace/translations';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { Button, OriginRows } from '@ismou-workspace/ui';
-import { CloudIcon, EyeIcon, HouseSimpleIcon, PencilSimpleIcon } from '@phosphor-icons/react';
+import { IconButton, OriginRows } from '@ismou-workspace/ui';
+import {
+  CloudIcon,
+  EyeIcon,
+  HouseSimpleIcon,
+  PencilSimpleIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
 import { useMessages } from '../../translations';
 import type { ContactEntity } from '../contacts/contact-entity';
 import type { ContactAbilities } from '../contacts/use-contact-abilities';
@@ -52,7 +58,7 @@ export function Origin({
     ? undefined
     : capitalize(createdBy.appId, locale);
   const where = [
-    external ? words.in(provider.name) : words.home,
+    external ? provider.name : words.home,
     abilities.received && owner && words.sharedBy(owner.name),
     creator ? words.createdBy(creator.name) : app && words.createdBy(app),
     contact.createdAt && words.added(ago(contact.createdAt, locale)),
@@ -80,12 +86,14 @@ export function Origin({
         })}
       accessIcon={abilities.edit ? PencilSimpleIcon : EyeIcon}
       access={
-        abilities.share ? (
-          <span className="flex flex-wrap items-center justify-between gap-2">
+        abilities.received ? (
+          <span className="flex items-center justify-between gap-2">
             {access}
-            <Button size="small" variant="white" onClick={() => dialogs.share(contact)}>
-              {t.actions.access}
-            </Button>
+            <IconButton
+              icon={UsersIcon}
+              label={t.actions.access}
+              onClick={() => dialogs.share(contact)}
+            />
           </span>
         ) : (
           access

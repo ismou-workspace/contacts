@@ -2,7 +2,6 @@
 export const en = {
   places: { favourites: 'Favourites', all: 'All', labels: 'Labels' },
   frame: {
-    placeholder: 'Search a name, a number, a company',
     newContact: 'New contact',
     group: 'Contacts',
     notFound: 'This page doesn’t exist',
@@ -154,7 +153,6 @@ export const en = {
       `${name} shared this contact with you. You can view it but not change it.`,
     origin: {
       home: 'On your server',
-      in: (source: string) => `In ${source}`,
       sharedBy: (name: string) => `shared by ${name}`,
       createdBy: (who: string) => `added by ${who}`,
       added: (when: string) => `added ${when}`,

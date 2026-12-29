@@ -279,7 +279,7 @@ export function ContactDialog({
         }
       >
         <form id={form} onSubmit={submit} noValidate className="grid gap-4">
-          <div className={pairs}>
+          <div className="grid grid-cols-2 gap-4">
             {textField('firstName', t.form.firstName)}
             {textField('lastName', t.form.lastName)}
           </div>

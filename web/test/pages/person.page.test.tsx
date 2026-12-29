@@ -1,5 +1,5 @@
 import type { Entity } from '@ismou-workspace/contracts';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   type ContactsAppOptions,
@@ -162,5 +162,19 @@ describe('New contact', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(await screen.findByText('Ada added to your contacts')).toBeDefined();
     expect(router.state.location.pathname).toMatch(/^\/contacts\/contacts\//);
+  });
+});
+
+describe('who has access', () => {
+  it('is an icon on a contact shared with the account, and absent on its own', async () => {
+    const theirs = shared({ firstName: 'Ines', lastName: '' }, ['read', 'write', 'share']);
+    open(theirs);
+    expect(await screen.findByRole('button', { name: 'Who has access' })).toBeDefined();
+    cleanup();
+
+    open(contact({ firstName: 'Mira', lastName: '' }));
+    await screen.findByText('You can edit and share it');
+    expect(screen.queryByRole('button', { name: 'Who has access' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Access' })).toBeNull();
   });
 });

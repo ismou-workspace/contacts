@@ -18,6 +18,14 @@ describe('Labels', () => {
     expect(state.labels.map((one) => one.name)).toEqual(['Family', 'School']);
   });
 
+  it('offers Display, and the new label as a white button under the folders', async () => {
+    renderContactsApp({ path: '/labels', labels: [label('Family')] });
+    expect(await screen.findByRole('button', { name: 'Display' })).toBeDefined();
+    const folder = await screen.findByRole('button', { name: /^Family/ });
+    const add = screen.getByRole('button', { name: /^New label/ });
+    expect(folder.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('deletes a label and gives it back to its contacts', async () => {
     const grace = contact();
     const family = label('Family', [grace]);

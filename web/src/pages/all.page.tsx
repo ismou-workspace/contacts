@@ -91,7 +91,7 @@ export function AllPage() {
           ) : (
             <>
               {list}
-              <p className="pt-7 text-center text-grey text-small">{t.list.count(shown.length)}</p>
+              <p className="pt-7 text-grey text-small">{t.list.count(shown.length)}</p>
             </>
           )}
         </PlacesPage>

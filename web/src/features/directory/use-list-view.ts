@@ -126,7 +126,14 @@ export function useListView(listed: readonly ContactEntity[]) {
   ];
   const tags: FilterTagsProps['tags'] = [
     ...(search
-      ? [{ id: 'search', label: search, icon: MagnifyingGlassIcon, onRemove: clearSearch }]
+      ? [
+          {
+            id: 'search',
+            label: `“${search}”`,
+            icon: MagnifyingGlassIcon,
+            onRemove: clearSearch,
+          },
+        ]
       : []),
     ...(show
       ? [

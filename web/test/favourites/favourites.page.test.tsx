@@ -29,3 +29,19 @@ describe('upcoming events', () => {
     expect(requests('GET', 'calendar.event')[0]?.search.get('with')).toBe('grace@example.com');
   });
 });
+
+describe('favourites', () => {
+  it('keeps them in the order they were added, not alphabetically', async () => {
+    renderContactsApp({
+      path: '/favourites',
+      contacts: [
+        contact({ firstName: 'Zoe', lastName: '', favorite: true }),
+        contact({ firstName: 'Ada', lastName: '', favorite: true }),
+      ],
+    });
+    const zoe = await screen.findByRole('button', { name: /^Zoe/ });
+    const ada = await screen.findByRole('button', { name: /^Ada/ });
+    expect(zoe.compareDocumentPosition(ada) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Display' })).toBeDefined();
+  });
+});

@@ -63,18 +63,18 @@ export function useDropBar(
   if (!held) return undefined;
   const dragged = heldContacts(held, contacts, chosen);
   const places: DropPlace[] = [
-    {
-      id: FAVOURITES,
-      label: t.drop.favourites,
-      icon: StarIcon,
-      here: dragged.every((contact) => contact.data.favorite),
-    },
     ...labels.slice(0, LABEL_PLACES).map((label) => ({
       id: label.id,
       label: label.name,
       icon: TagIcon,
       here: dragged.every((contact) => holds(label, contact)),
     })),
+    {
+      id: FAVOURITES,
+      label: t.drop.favourites,
+      icon: StarIcon,
+      here: dragged.every((contact) => contact.data.favorite),
+    },
   ];
   return <DropBar places={places} />;
 }

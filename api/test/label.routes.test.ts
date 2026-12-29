@@ -65,7 +65,8 @@ describe('labels', () => {
     const work = await createLabel(test, ada, ' Work ');
     expect(work).toMatchObject({ name: 'Work', color: 'mint', members: [] });
     await createLabel(test, ada, 'family');
-    expect((await labelsOf(test, ada)).map((label) => label.name)).toEqual(['family', 'Work']);
+    // In the order they were created, not alphabetically.
+    expect((await labelsOf(test, ada)).map((label) => label.name)).toEqual(['Work', 'family']);
 
     const renamed = await test.send(ada, 'PATCH', labelPath(work.id), {
       name: 'Clients',
@@ -122,8 +123,8 @@ describe('labels', () => {
       labelIds: [friends.id],
     });
     expect((await labelsOf(test, ada)).map((label) => [label.name, label.members.length])).toEqual([
-      ['Friends', 1],
       ['Work', 0],
+      ['Friends', 1],
     ]);
   });
 
@@ -144,8 +145,8 @@ describe('labels', () => {
 
     expect(refused.status).toBe(404);
     expect((await labelsOf(test, ada)).map((label) => [label.name, label.members.length])).toEqual([
-      ['Friends', 0],
       ['Work', 1],
+      ['Friends', 0],
     ]);
   });
 
